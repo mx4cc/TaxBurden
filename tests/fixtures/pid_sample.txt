@@ -1,0 +1,6 @@
+361097170435SCHUYLER COUNTY                                                 Schuyler                           99097    1765024             123124
+362059170546HEMPSTEAD VILLAGE                                               Nassau                             33139    5833124             053124
+363059170895HEMPSTEAD TOWN                                                  Nassau                             34000   78725424             123124
+365097181636WATKINS GLEN CENTRAL SCH DIST                                   Schuyler                                               91625  03063024
+511059114514FAIRFAX COUNTY                                                  Fairfax                            99059  113833124             063024
+512059183685HERNDON TOWN                                                    Fairfax                            36648    2416724             063024

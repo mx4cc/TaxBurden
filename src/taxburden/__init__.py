@@ -1,3 +1,3 @@
 """Where Your Taxes Go: phase 2 local stack."""
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2

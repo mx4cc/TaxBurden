@@ -48,8 +48,9 @@ def test_dependent_school_system_needs_parent_government(db_file):
     conn = connect(db_file)
     with pytest.raises(sqlite3.IntegrityError):
         # parent government row absent -> foreign key must refuse (IDs are test values)
-        conn.execute("INSERT INTO school_system VALUES ('5199999', 'TEST SCHOOLS', '51', "
-                     "'511059999999', 1)")
+        conn.execute("INSERT INTO school_system (nces_id, census_unit_id, name, state_fips, "
+                     "dependent, gov_id) VALUES ('5199999', '511059999998', 'TEST SCHOOLS', "
+                     "'51', 1, '511059999999')")
 
 
 def test_api_health_and_lookup(db_file):

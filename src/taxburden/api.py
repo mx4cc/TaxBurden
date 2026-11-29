@@ -1,4 +1,4 @@
-"""HTTP API. M1 skeleton: health and government lookup.
+"""HTTP API: health, address lookup (M2), government by ID.
 
 The receipt endpoint arrives in M4.
 """
@@ -12,11 +12,14 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 
 from . import SCHEMA_VERSION
 from .db import connect
+from .lookup import census_geocode, resolve
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.db = connect()
+    if not hasattr(app.state, "geocode"):
+        app.state.geocode = census_geocode  # tests swap in a fixture
     try:
         yield
     finally:
@@ -36,6 +39,12 @@ def health(db: sqlite3.Connection = Depends(get_db)) -> dict:
     governments = db.execute("SELECT count(*) FROM government").fetchone()[0]
     return {"ok": True, "schema_version": version, "code_schema_version": SCHEMA_VERSION,
             "governments": governments}
+
+
+@app.get("/lookup")
+def lookup(address: str, db: sqlite3.Connection = Depends(get_db)) -> dict:
+    """Address -> overlapping governments (live Census Geocoder)."""
+    return resolve(db, address, geocode=app.state.geocode)
 
 
 @app.get("/governments/{gov_id}")

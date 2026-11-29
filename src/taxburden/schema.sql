@@ -1,4 +1,4 @@
--- Where Your Taxes Go: phase 2 schema, version 1.
+-- Where Your Taxes Go: phase 2 schema, version 2.
 -- Plain SQL that runs on SQLite now and ports to Postgres later.
 -- Money is stored as integer thousands of dollars, as Census publishes it.
 
@@ -34,18 +34,27 @@ CREATE TABLE IF NOT EXISTS government (
   geoid       TEXT   -- link to geography once the join is proven
 );
 
--- School systems. A system either IS a government (independent district, as
--- in New York) or sits inside one (dependent, as every Virginia division does:
--- the FY2024 file has 0 independent school districts in Virginia). gov_id is
--- the government whose finance lines carry the system's money. Never add
--- separate school finance on top of a dependent system's parent, or schools
--- count twice.
+-- School systems, from the Census school finance file (NCES ID <-> Census ID).
+-- A system either IS a government (independent district, as in New York) or
+-- sits inside one (dependent, as every Virginia division does: the FY2024
+-- file has 0 independent school districts in Virginia).
+-- census_unit_id: FIPST + UNIT_TYPE + county + PID6 from the school file. For
+-- an independent system this is its government ID; for a dependent system it
+-- is only a label (the type digit is the parent's type).
+-- gov_id: the government whose finance lines carry the system's money. For an
+-- independent system it equals census_unit_id. For a dependent system it is
+-- the parent county/city/township, or NULL until that parent is resolved.
+-- Never add separate school finance on top of a dependent system's parent,
+-- or schools count twice.
 CREATE TABLE IF NOT EXISTS school_system (
-  nces_id    TEXT PRIMARY KEY,
-  name       TEXT NOT NULL,
-  state_fips TEXT NOT NULL,
-  gov_id     TEXT NOT NULL REFERENCES government(gov_id),
-  dependent  INTEGER NOT NULL CHECK (dependent IN (0, 1))
+  nces_id         TEXT PRIMARY KEY,
+  census_unit_id  TEXT NOT NULL CHECK (length(census_unit_id) = 12),
+  name            TEXT NOT NULL,
+  state_fips      TEXT NOT NULL,
+  county_fips     TEXT,
+  dependent       INTEGER NOT NULL CHECK (dependent IN (0, 1)),
+  parent_type     TEXT,  -- dependent only: county, municipal, township, state
+  gov_id          TEXT REFERENCES government(gov_id)
 );
 
 -- Raw finance records, untouched. One row per government, year, item, source.
