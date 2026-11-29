@@ -20,11 +20,11 @@ Census finance data.
 | Tests | `tests/` |
 
 ```sh
+# Tested on Windows. On Linux/macOS the venv Python is .venv/bin/python.
 python -m venv .venv
-.venv/Scripts/activate        # Windows; use .venv/bin/activate elsewhere
-pip install -e ".[dev]"
-pytest
-uvicorn taxburden.api:app
+.venv/Scripts/python -m pip install -e ".[dev]"
+.venv/Scripts/python -m pytest
+.venv/Scripts/python -m uvicorn taxburden.api:app
 ```
 
 ### Data notes
