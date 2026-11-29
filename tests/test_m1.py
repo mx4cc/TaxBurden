@@ -31,14 +31,14 @@ def test_connect_twice_keeps_one_version_row(db_file):
 def test_gov_id_must_be_12_chars(db_file):
     conn = connect(db_file)
     with pytest.raises(sqlite3.IntegrityError):
-        conn.execute("INSERT INTO government (gov_id, type, name, state_fips) "
-                     "VALUES ('5120591', 'municipal', 'X', '51')")
+        conn.execute("INSERT INTO government (gov_id, type, name, state_fips, source_year) "
+                     "VALUES ('5120591', 'municipal', 'X', '51', 2024)")
 
 
 def test_finance_flag_rejects_unknown(db_file):
     conn = connect(db_file)
-    conn.execute("INSERT INTO government (gov_id, type, name, state_fips) "
-                 "VALUES ('512059183685', 'municipal', 'HERNDON TOWN', '51')")
+    conn.execute("INSERT INTO government (gov_id, type, name, state_fips, source_year) "
+                 "VALUES ('512059183685', 'municipal', 'HERNDON TOWN', '51', 2024)")
     with pytest.raises(sqlite3.IntegrityError):
         conn.execute("INSERT INTO finance_line VALUES "
                      "('512059183685', 2024, 'T01', 14794, 'W', 'census_alfin_2024')")
@@ -60,7 +60,7 @@ def test_api_health_and_lookup(db_file):
         assert r.status_code == 200
         assert r.json()["ok"] is True
         assert r.json()["governments"] == 0
-        app.state.db.execute("INSERT INTO government (gov_id, type, name, state_fips) "
-                             "VALUES ('512059183685', 'municipal', 'HERNDON TOWN', '51')")
+        app.state.db.execute("INSERT INTO government (gov_id, type, name, state_fips, source_year) "
+                             "VALUES ('512059183685', 'municipal', 'HERNDON TOWN', '51', 2024)")
         assert client.get("/governments/512059183685").json()["name"] == "HERNDON TOWN"
         assert client.get("/governments/000000000000").status_code == 404

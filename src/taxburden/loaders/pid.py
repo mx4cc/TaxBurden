@@ -39,12 +39,14 @@ def parse(lines: Iterable[str]) -> Iterator[dict]:
         }
 
 
-def load(conn: sqlite3.Connection, path: Path) -> int:
+def load(conn: sqlite3.Connection, path: Path, source_year: int) -> int:
+    """Load one PID file. Load older years first: a newer file replaces rows."""
     with open(path, encoding="latin-1") as f:
-        rows = list(parse(f))
+        rows = [dict(r, source_year=source_year) for r in parse(f)]
     conn.executemany(
-        "INSERT INTO government (gov_id, type, name, state_fips, county_fips, fips_place, population) "
-        "VALUES (:gov_id, :type, :name, :state_fips, :county_fips, :fips_place, :population)",
+        "INSERT OR REPLACE INTO government (gov_id, type, name, state_fips, county_fips, "
+        "fips_place, population, source_year) VALUES (:gov_id, :type, :name, :state_fips, "
+        ":county_fips, :fips_place, :population, :source_year)",
         rows,
     )
     return len(rows)

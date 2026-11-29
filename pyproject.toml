@@ -20,7 +20,7 @@ dev = ["pytest>=8"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-taxburden = ["schema.sql"]
+taxburden = ["schema.sql", "data/*.csv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

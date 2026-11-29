@@ -1,4 +1,4 @@
--- Where Your Taxes Go: phase 2 schema, version 2.
+-- Where Your Taxes Go: phase 2 schema, version 3.
 -- Plain SQL that runs on SQLite now and ports to Postgres later.
 -- Money is stored as integer thousands of dollars, as Census publishes it.
 
@@ -31,7 +31,8 @@ CREATE TABLE IF NOT EXISTS government (
   county_fips TEXT,
   fips_place  TEXT,  -- PID file place code; county governments use 99 + county code
   population  INTEGER,
-  geoid       TEXT   -- link to geography once the join is proven
+  geoid       TEXT,  -- link to geography once the join is proven
+  source_year INTEGER NOT NULL  -- PID file year this row came from (newest wins)
 );
 
 -- School systems, from the Census school finance file (NCES ID <-> Census ID).
@@ -86,11 +87,30 @@ CREATE TABLE IF NOT EXISTS state_estimate (
 );
 
 -- Our crosswalk from Census item codes to the app's spending areas.
+-- Source of truth: src/taxburden/data/function_map.csv (reviewable by hand).
+-- kind 'transfer' = paid to another government: counted where it is spent.
+-- in_tax_allocation = 1 when the line is spending that taxes are spread over
+-- (fee-funded enterprises such as water/electric/gas utilities are 0).
 CREATE TABLE IF NOT EXISTS function_map (
-  item_code TEXT PRIMARY KEY,
-  function  TEXT NOT NULL,
-  kind      TEXT NOT NULL CHECK (kind IN ('revenue','spending','debt','other')),
-  note      TEXT
+  item_code         TEXT PRIMARY KEY,
+  description       TEXT NOT NULL,
+  kind              TEXT NOT NULL CHECK (kind IN
+                      ('revenue','spending','transfer','debt','trust')),
+  function          TEXT NOT NULL,
+  in_tax_allocation INTEGER NOT NULL CHECK (in_tax_allocation IN (0, 1)),
+  note              TEXT
+);
+
+-- School system finance detail from the Census school finance file, keyed by
+-- NCES ID (dependent systems have no government row). item = the file's
+-- column name (e.g. TCURINST = instruction current spending); value is in
+-- thousands of dollars except count columns such as V33 (enrollment).
+CREATE TABLE IF NOT EXISTS school_finance (
+  nces_id     TEXT NOT NULL REFERENCES school_system(nces_id),
+  fiscal_year INTEGER NOT NULL,
+  item        TEXT NOT NULL,
+  value       INTEGER NOT NULL,
+  PRIMARY KEY (nces_id, fiscal_year, item)
 );
 
 -- Current tax rates from local sources. rate is per the stated basis

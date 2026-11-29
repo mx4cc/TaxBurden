@@ -6,10 +6,12 @@ matches each returned geography to a government row:
 - Counties                -> county, by state + county code
 - Incorporated Places     -> municipal, by state + place code
 - County Subdivisions     -> township, by state + county + subdivision code,
-                             only when FUNCSTAT is "A" (read as active
-                             government; Virginia magisterial districts come
-                             back "N"). Code meanings not yet checked against
-                             Census documentation.
+                             only when FUNCSTAT marks a general-purpose
+                             government: A (active), B (partly consolidated),
+                             G (subordinate to another government). Virginia
+                             magisterial districts are N (nonfunctioning).
+                             Codes per census.gov functional-status-codes
+                             page, checked 2026-11-29.
 - School district layers  -> school_system by NCES ID (= the layer's GEOID),
                              then to the government that carries its money
 """
@@ -22,6 +24,7 @@ from collections.abc import Callable
 import httpx
 
 GEOCODER = "https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress"
+GOVERNMENT_FUNCSTAT = {"A", "B", "G"}
 SCHOOL_LAYERS = ("Unified School Districts", "Elementary School Districts",
                  "Secondary School Districts")
 
@@ -65,7 +68,7 @@ def resolve(conn: sqlite3.Connection, address: str,
         add("county", "Counties", g, gov)
 
     for g in layers.get("County Subdivisions", []):
-        if g.get("FUNCSTAT") != "A":
+        if g.get("FUNCSTAT") not in GOVERNMENT_FUNCSTAT:
             continue
         gov = _gov(conn, "SELECT * FROM government WHERE type='township' AND state_fips=? "
                          "AND county_fips=? AND fips_place=?", (g["STATE"], g["COUNTY"], g["COUSUB"]))

@@ -6,7 +6,7 @@ __pycache__/
 .pytest_cache/
 
 # Local data: raw Census downloads and built databases are re-creatable, never committed
-data/
+/data/
 *.db
 *.db-journal
 

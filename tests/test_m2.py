@@ -23,7 +23,7 @@ def geocode_fixture(name):
 @pytest.fixture
 def loaded(tmp_path):
     c = connect(tmp_path / "m2.db")
-    pid.load(c, FIX / "pid_sample.txt")
+    pid.load(c, FIX / "pid_sample.txt", 2024)
     stats = elsec.load(c, FIX / "elsec_sample.txt")
     c.commit()
     return c, stats
@@ -59,7 +59,8 @@ def test_elsec_dependent_and_independent(loaded):
     wg = dict(conn.execute("SELECT * FROM school_system WHERE nces_id='3630240'").fetchone())
     assert wg["dependent"] == 0 and wg["gov_id"] == "365097181636"
     assert stats == {"rows": 2, "independent_matched": 1, "independent_missing": 0,
-                          "dependent_resolved": 1, "dependent_unresolved": 0}
+                          "dependent_resolved": 1, "dependent_resolved_by_name": 0,
+                          "dependent_unresolved": 0}
 
 
 def test_gate1_herndon_returns_county_town_fcps(conn):
@@ -93,7 +94,7 @@ def test_no_address_match(conn):
 def test_lookup_endpoint(tmp_path, monkeypatch):
     db = tmp_path / "api.db"
     c = connect(db)
-    pid.load(c, FIX / "pid_sample.txt")
+    pid.load(c, FIX / "pid_sample.txt", 2024)
     elsec.load(c, FIX / "elsec_sample.txt")
     c.commit()
     c.close()
