@@ -6,8 +6,10 @@ matches each returned geography to a government row:
 - Counties                -> county, by state + county code
 - Incorporated Places     -> municipal, by state + place code
 - County Subdivisions     -> township, by state + county + subdivision code,
-                             only when FUNCSTAT is "A" (an active government;
-                             Virginia magisterial districts come back "N")
+                             only when FUNCSTAT is "A" (read as active
+                             government; Virginia magisterial districts come
+                             back "N"). Code meanings not yet checked against
+                             Census documentation.
 - School district layers  -> school_system by NCES ID (= the layer's GEOID),
                              then to the government that carries its money
 """
