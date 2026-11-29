@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Your Taxes Go</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a money tool for one citizen, newspaper-graphics calm
+   IDEA a municipal tax receipt that itemizes every level of government you pay
+   PICTURE the live receipt: one big total, a band by level, itemized ruled tables, a 51-state yardstick
+   COLOUR stone ground, black ink, white panels, brick for federal and the key figure
+   TYPE Schibsted Grotesk throughout
+   LAYOUT laptop: inputs left, receipt right; phone: title, receipt, inputs, tables */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#221f1c);--ink:light-dark(#141311,#ece8e2);--mute:light-dark(#5d5a55,#a8a39b);--rule:light-dark(#d3cfc8,#3a3632);--brick:light-dark(#c8371e,#e2583f);--fed:var(--brick);--state:light-dark(#2f4858,#7fa3bb);--county:light-dark(#a3702f,#d39a52);--town:light-dark(#6b665c,#b5aea1);--reg:light-dark(#d4a12c,#e6bb52)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,2.4vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 4px;font-weight:700}
+.lede{color:var(--mute);margin:0;max-width:64ch}
+.top{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;margin-top:22px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:20px}
+label{display:block;font-size:14px;font-weight:500;margin:14px 0 4px}
+.first{margin-top:0}
+input[type=text],input[type=number],select{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.found{font-size:14px;font-weight:500;margin:6px 0 0;color:var(--state)}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;margin-top:14px;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--brick);flex:none}
+.receipt{display:flex;flex-direction:column;gap:18px}
+.total{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.big{font-size:clamp(44px,7vw,80px);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{color:var(--mute);font-size:15px}
+.seg{display:flex;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.stackbar{display:flex;height:56px;border-radius:4px;overflow:hidden;background:var(--rule)}
+.stackbar div{height:100%;transition:width .4s ease}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px 16px;margin:0;padding:0;list-style:none}
+.legend li{border-top:4px solid var(--c);padding-top:6px}
+.legend b{display:block;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend span{font-size:14px;color:var(--mute)}
+.callout{border-left:4px solid var(--brick);padding:4px 0 4px 14px;font-size:17px;margin:0}
+.callout strong{color:var(--brick);white-space:nowrap}
+.levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.wide{grid-column:1/-1}
+.lvl h2{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.lvl h2 em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.how{font-size:14px;color:var(--mute);margin:4px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:6px;border-bottom:2px solid var(--ink)}
+td{padding:7px 6px;border-bottom:1px solid var(--rule);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.bar{width:34%}
+.meter{height:10px;background:color-mix(in srgb,var(--c) 18%,transparent);border-radius:2px}
+.meter i{display:block;height:100%;background:var(--c);border-radius:2px}
+tr.child td{font-size:14px;color:var(--mute);border-bottom-style:dotted}
+tr.child td:first-child{padding-left:22px}
+tr.hl td{font-weight:700}
+tr.me td{background:color-mix(in srgb,var(--state) 14%,transparent);font-weight:700}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.scroll{overflow-x:auto}
+.cmp{max-height:560px;overflow-y:auto}
+details summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center;color:var(--brick)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.cols h3{font-size:17px;margin:0 0 6px}
+.cols ul,.cols ol{margin:0;padding-left:20px;font-size:15px}
+.cols li{margin-bottom:6px}
+.src{font-size:14px;columns:2 320px;column-gap:28px;padding-left:20px;margin:8px 0 0}
+.src li{margin-bottom:6px;break-inside:avoid}
+a{color:var(--brick)}
+.flag{font-size:13px;color:var(--mute);margin:14px 0 0}
+@media(min-width:901px){.receipt{position:sticky;top:16px}}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.receipt{order:-1}.levels,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}td.bar{width:24%}.panel{padding:16px}}
+@media(prefers-reduced-motion:reduce){.stackbar div{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>Where your taxes go</h1>
+<p class="lede">An itemized receipt for any US household: what you pay to Washington, your state and your local governments, and what each spends it on. Herndon, Virginia shows the full local detail coming to every town.</p>
+<div class="top">
+<form class="panel" id="f" autocomplete="off">
+<div class="row2">
+<div><label class="first" for="zip">ZIP code</label><input type="text" id="zip" inputmode="numeric" maxlength="5" value="20170"></div>
+<div><label class="first" for="state">State</label><select id="state"></select></div>
+</div>
+<p class="found" id="found"></p>
+<label class="chk" for="intown" id="intownwrap"><input type="checkbox" id="intown" checked> Inside Herndon town limits</label>
+<label for="st">Filing status</label>
+<select id="st"><option value="mfj">Married filing jointly</option><option value="single">Single</option><option value="hoh">Head of household</option></select>
+<label for="magi">Modified adjusted gross income ($)</label>
+<input type="number" id="magi" inputmode="numeric" min="0" step="1000" value="100000">
+<label for="wages">Wages subject to payroll tax ($)</label>
+<input type="number" id="wages" inputmode="numeric" min="0" step="1000" value="100000">
+<p class="hint">Enter 0 if retired; pensions and investment income carry no payroll tax.</p>
+<label for="home">Assessed home value ($)</label>
+<input type="number" id="home" inputmode="numeric" min="0" step="5000" value="500000">
+<p class="hint">Enter 0 if you rent.</p>
+<label for="bill">Your property tax bill per year ($)</label>
+<input type="number" id="bill" inputmode="numeric" min="0" step="100" placeholder="">
+<p class="hint" id="billhint">Leave blank to estimate from your state's average rate.</p>
+<label for="buys">Taxable purchases per year ($)</label>
+<input type="number" id="buys" inputmode="numeric" min="0" step="1000">
+<p class="hint" id="buyshint">Leave blank to estimate 25% of income.</p>
+<label for="lit">Local income tax rate (%)</label>
+<input type="number" id="lit" inputmode="decimal" min="0" max="5" step="0.05" value="0">
+<p class="hint">Only some places levy one: Maryland counties, many Ohio and Pennsylvania towns, New York City.</p>
+<p class="flag">Starting figures are an example household. Replace them with yours.</p>
+</form>
+<section class="receipt panel" aria-live="polite">
+<div class="total">
+<div><div class="big" id="tot">$0</div><div class="sub" id="totsub"></div></div>
+<div class="seg" role="group" aria-label="Show amounts per"><button type="button" id="py" aria-pressed="true">Per year</button><button type="button" id="pm" aria-pressed="false">Per month</button></div>
+</div>
+<div class="stackbar" id="bar" role="img" aria-label="Taxes by level of government"></div>
+<ul class="legend" id="leg"></ul>
+<p class="callout" id="interest"></p>
+<p class="callout" id="deficit" style="border-color:var(--state)"></p>
+</section>
+</div>
+</div>
+</header>
+
+<main class="band" style="padding-top:0">
+<div class="wrap levels" id="levels"></div>
+</main>
+
+<section class="band" style="padding-top:0">
+<div class="wrap panel">
+<h2 id="cmph">The same household in every state</h2>
+<p class="how" id="cmpsub"></p>
+<details id="cmpd"><summary>Show all 51</summary>
+<div class="scroll cmp"><table><thead><tr><th>#</th><th>State</th><th class="n">Income</th><th class="n">Sales</th><th class="n">Property</th><th></th><th class="n">Total</th></tr></thead><tbody id="cmpb"></tbody></table></div>
+</details>
+<p class="note">State and local taxes only; federal taxes are the same everywhere. Every state, yours included, uses statewide averages for property and local sales tax, so this compares states on equal terms; your own local bill can be higher or lower. Local income taxes left out.</p>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel);border-top:1px solid var(--rule)">
+<div class="wrap cols">
+<div><h3>How the math works</h3>
+<ul>
+<li>Federal income tax uses 2026 brackets and the standard deduction. Social Security (6.2% to $184,500) and Medicare (1.45%, plus 0.9% on high wages) go straight to those programs; income tax is spread across FY2026 federal spending.</li>
+<li>State income tax uses each state's 2026 rates, standard deduction and exemptions. Head of household uses single amounts. Most phase-outs and all credits for children, renters and the like are left out.</li>
+<li>State spending shares are each state's total budget by function. For Virginia, general-fund shares replace them, since that's where income and sales taxes land.</li>
+</ul></div>
+<div><h3>Not counted yet</h3>
+<ul>
+<li>Vehicle, meals, lodging, utility, gas and other excise taxes</li>
+<li>Capital-gains rates, itemized deductions, tax credits and the employer half of payroll tax</li>
+<li>Washington's capital-gains tax and other niche levies</li>
+<li>Local spending detail outside Herndon</li>
+</ul></div>
+<div><h3>Roadmap</h3>
+<ol>
+<li><b>Now:</b> federal and state breakdowns for any ZIP code</li>
+<li><b>Next:</b> counties, cities and school districts everywhere, from Census government-finance and school-finance (NCES) data, with a server-side address lookup</li>
+<li><b>Then:</b> project-level detail from capital improvement plans</li>
+</ol></div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<h2>Sources</h2>
+<ol class="src">
+<li><a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill">IRS: tax year 2026 inflation adjustments</a> and <a href="https://taxfoundation.org/data/all/federal/2026-tax-brackets/">Tax Foundation 2026 brackets</a></li>
+<li><a href="https://www.ssa.gov/oact/COLA/cbb.html">SSA: 2026 Social Security wage base</a></li>
+<li><a href="https://www.cbo.gov/publication/61986">CBO Monthly Budget Review: Summary for Fiscal Year 2026</a></li>
+<li><a href="https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/">Tax Foundation: state income tax rates and brackets, 2026</a></li>
+<li><a href="https://taxfoundation.org/data/all/state/2026-sales-tax-rates/">Tax Foundation: state and local sales tax rates, midyear 2026</a></li>
+<li><a href="https://www.steadily.com/blog/rental-property-tax-rates-by-state">Owner-occupied effective property tax rates (Tax Foundation Facts &amp; Figures 2026, via Steadily)</a></li>
+<li><a href="https://nasbo.connectedcommunity.org/mainsite/reports-data/state-expenditure-report">NASBO 2025 State Expenditure Report, Table 4</a></li>
+<li><a href="https://hac.virginia.gov/budget-101">Virginia House Appropriations: general fund by area</a> and <a href="https://law.lis.virginia.gov/admincode/title23/agency10/chapter210/section2070/">Virginia sales tax components</a></li>
+<li><a href="https://www.fairfaxcounty.gov/budget/sites/budget/files/Assets/documents/fy2027/adopted/volume1/Pie%20Chart%20Where%20it%20Goes.pdf">Fairfax County FY2027 General Fund</a>, <a href="https://www.fairfaxcounty.gov/budget/board-supervisors-adopts-fy-27-budget-reduces-real-estate-tax-rate">$1.12 rate</a> and <a href="https://www.fcps.edu/2026-annual-report-expenditures-are">FCPS 2026 expenditures</a></li>
+<li><a href="https://www.herndon-va.gov/government/town-budget-and-acfr/fy2027-budget-facts-at-a-glance">Town of Herndon FY2027 budget</a> and <a href="https://www.herndon-va.gov/Home/Components/News/News/2498/3379">$0.27 rate</a></li>
+</ol>
+<p class="note">Estimates for illustration, not tax advice. ZIP codes are matched to states by their first three digits; pick a different state if yours straddles a border.</p>
+</div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const INF=Infinity;
+const FED_BR={single:[[12400,.10],[50400,.12],[105700,.22],[201775,.24],[256225,.32],[640600,.35],[INF,.37]],mfj:[[24800,.10],[100800,.12],[211400,.22],[403550,.24],[512450,.32],[768700,.35],[INF,.37]],hoh:[[17700,.10],[67450,.12],[105700,.22],[201750,.24],[256200,.32],[640600,.35],[INF,.37]]};
+const FED_STD={single:16100,mfj:32200,hoh:24150};
+const MED_TH={single:200000,mfj:250000,hoh:200000};
+const FED_OUT=[["Social Security",1654],["Net interest on the debt",1142],["Medicare",1069],["Defense (military)",917],["Medicaid",723],["Veterans Affairs",416],["Food & nutrition (SNAP, school meals)",137],["Education Department",75],["Housing & Urban Development",68],["Everything else",1195]];
+const FED_TOTAL=7396,FED_REV=5403,FED_DEF=1992;
+// State data. b/bm: [threshold, rate%] single / married. sd, ex: [single, married] deductions. cr: credits. sl: [state, avg local] sales %. p: effective property %. f: NASBO shares.
+const ST={
+AL:{n:"Alabama",b:[[0,2],[500,4],[3000,5]],bm:[[0,2],[1000,4],[6000,5]],sd:[3000,8500],ex:[1500,3000],sl:[4,5.46],p:.37,f:[26.6,18.4,20.9,2.4,5.1,26.6]},
+AK:{n:"Alaska",sl:[0,1.82],p:.90,f:[12,6.3,19.3,3.3,13.7,45.3]},
+AZ:{n:"Arizona",b:[[0,2.5]],sd:[8350,16700],sl:[5.6,2.94],p:.43,f:[14.6,13.3,25.3,2.3,7.5,37.1]},
+AR:{n:"Arkansas",b:[[0,2],[4600,3.9]],sd:[2470,4940],cr:[29,58],sl:[6.5,2.98],p:.54,f:[14.8,9.7,28.7,1.6,7.1,38.2]},
+CA:{n:"California",b:[[0,1],[11079,2],[26264,4],[41452,6],[57542,8],[72724,9.3],[371479,10.3],[445771,11.3],[742953,12.3],[1000000,13.3]],bm:[[0,1],[22158,2],[52528,4],[82904,6],[115084,8],[145448,9.3],[742958,10.3],[891542,11.3],[1000000,12.3],[1485906,13.3]],sd:[5540,11080],cr:[153,306],sl:[7.25,1.78],p:.69,f:[17.6,5.9,35.1,3.5,6.5,31.5]},
+CO:{n:"Colorado",b:[[0,4.4]],sd:[16100,32200],sl:[2.9,4.99],p:.52,f:[17,15.9,34,2.7,4.5,26]},
+CT:{n:"Connecticut",b:[[0,2],[10000,4.5],[50000,5.5],[100000,6],[200000,6.5],[250000,6.9],[500000,6.99]],bm:[[0,2],[20000,4.5],[100000,5.5],[200000,6],[400000,6.5],[500000,6.9],[1000000,6.99]],ex:[15000,24000],sl:[6.35,0],p:1.36,f:[15.2,8.7,24.6,1.9,12.1,37.4]},
+DE:{n:"Delaware",b:[[2000,2.2],[5000,3.9],[10000,4.8],[20000,5.2],[25000,5.55],[60000,6.6]],sd:[3250,6500],cr:[110,220],sl:[0,0],p:.51,f:[23,3.5,18.6,2.8,7.2,45]},
+DC:{n:"District of Columbia",b:[[0,4],[10000,6],[40000,6.5],[60000,8.5],[250000,9.25],[500000,9.75],[1000000,10.75]],sd:[16100,32200],sl:[6,0],p:null,f:[18.2,8.8,30.7,2.5,7.8,31.9],avg:1},
+FL:{n:"Florida",sl:[6,.98],p:.76,f:[16.7,7.9,28.4,3.7,13.1,30.2]},
+GA:{n:"Georgia",b:[[0,5.19]],sd:[12000,24000],sl:[4,3.56],p:.77,f:[22.6,16.9,23.9,3.3,7.3,26]},
+HI:{n:"Hawaii",b:[[0,1.4],[9600,3.2],[14400,5.5],[19200,6.4],[24000,6.8],[36000,7.2],[48000,7.6],[125000,7.9],[175000,8.25],[225000,9],[275000,10],[325000,11]],bm:[[0,1.4],[19200,3.2],[28800,5.5],[38400,6.4],[48000,6.8],[72000,7.2],[96000,7.6],[250000,7.9],[350000,8.25],[450000,9],[550000,10],[650000,11]],sd:[4400,8800],ex:[1144,2288],sl:[4,.5],p:.31,f:[17.8,3.9,15.9,1.6,10.5,50.3]},
+ID:{n:"Idaho",b:[[4811,5.3]],bm:[[9622,5.3]],sd:[16100,32200],sl:[6,.03],p:.43,f:[21.3,6.4,29.2,2.8,6.6,33.7]},
+IL:{n:"Illinois",b:[[0,4.95]],ex:[2925,5850],sl:[6.25,2.73],p:1.79,f:[9.6,1.9,17.5,1.3,5.5,64.2]},
+IN:{n:"Indiana",b:[[0,2.95]],ex:[1000,2000],sl:[7,0],p:.76,f:[24.9,6.2,43.5,2.2,3.5,19.6]},
+IA:{n:"Iowa",b:[[0,3.8]],sd:[16100,32200],cr:[40,80],sl:[6,.94],p:1.25,f:[15.9,24.6,29.6,1.7,6.7,21.5]},
+KS:{n:"Kansas",b:[[0,5.2],[23000,5.58]],bm:[[0,5.2],[46000,5.58]],sd:[3605,8240],ex:[9160,18320],sl:[6.5,2.21],p:1.20,f:[23.7,17.2,23.1,2.2,7.1,26.7]},
+KY:{n:"Kentucky",b:[[0,3.5]],sd:[3360,3360],sl:[6,0],p:.72,f:[12.8,23.5,35.5,2,5.5,20.7]},
+LA:{n:"Louisiana",b:[[0,3]],sd:[12875,25750],sl:[5,5.13],p:.56,f:[15.4,7.9,36.4,2.5,5.9,31.9]},
+ME:{n:"Maine",b:[[0,5.8],[27399,6.75],[64849,7.15]],bm:[[0,5.8],[54849,6.75],[129749,7.15]],sd:[8350,16700],ex:[5300,10600],sl:[5.5,0],p:.90,f:[16.1,3.1,35.2,1.8,8.3,35.5]},
+MD:{n:"Maryland",b:[[0,2],[1000,3],[2000,4],[3000,4.75],[100000,5],[125000,5.25],[150000,5.5],[250000,5.75],[500000,6.25],[1000000,6.5]],bm:[[0,2],[1000,3],[2000,4],[3000,4.75],[150000,5],[175000,5.25],[225000,5.5],[300000,5.75],[600000,6.25],[1200000,6.5]],sd:[3350,6700],ex:[3200,6400],sl:[6,0],p:.90,f:[17.4,13.3,21.4,3.1,9.1,35.6]},
+MA:{n:"Massachusetts",b:[[0,5],[1083150,9]],ex:[4400,8800],sl:[6.25,0],p:.95,f:[14.6,2.4,28.7,2,6.8,45.5]},
+MI:{n:"Michigan",b:[[0,4.25]],ex:[5900,11800],sl:[6,0],p:1.13,f:[25.9,3.8,32,3.1,8.3,26.9]},
+MN:{n:"Minnesota",b:[[0,5.35],[33310,6.8],[109430,7.85],[203150,9.85]],bm:[[0,5.35],[48700,6.8],[193480,7.85],[337930,9.85]],sd:[15300,30600],sl:[6.88,1.26],p:.99,f:[20,3.5,29,1.3,11.9,34.4]},
+MS:{n:"Mississippi",b:[[10000,4]],sd:[2300,4600],ex:[6000,12000],sl:[7,.06],p:.54,f:[16.3,15.2,21.6,1.4,7.6,37.8]},
+MO:{n:"Missouri",b:[[1348,2],[2696,2.5],[4044,3],[5392,3.5],[6740,4],[8088,4.5],[9436,4.7]],sd:[16100,32200],sl:[4.23,4.22],p:.85,f:[19.9,3.4,40.3,2.3,8.8,25.3]},
+MT:{n:"Montana",b:[[0,4.7],[47500,5.65]],bm:[[0,4.7],[95000,5.65]],sd:[16100,32200],sl:[0,0],p:.59,f:[13.8,4.8,23.7,2.9,12,42.8]},
+NE:{n:"Nebraska",b:[[0,2.46],[4130,3.51],[24760,4.55]],bm:[[0,2.46],[8250,3.51],[49530,4.55]],sd:[8850,17700],cr:[176,352],sl:[5.5,1.48],p:1.38,f:[12.6,20.7,19.9,3.1,6.6,37]},
+NV:{n:"Nevada",sl:[6.85,1.39],p:.50,f:[31.7,5.6,37.7,2.3,5.3,17.4]},
+NH:{n:"New Hampshire",sl:[0,0],p:1.35,f:[18.8,2,31.9,2.3,8.5,36.5]},
+NJ:{n:"New Jersey",b:[[0,1.4],[20000,1.75],[35000,3.5],[40000,5.53],[75000,6.37],[500000,8.97],[1000000,10.75]],bm:[[0,1.4],[20000,1.75],[50000,2.45],[70000,3.5],[80000,5.53],[150000,6.37],[500000,8.97],[1000000,10.75]],ex:[1000,2000],sl:[6.63,0],p:1.68,f:[22.8,8.3,24,1.5,8.3,35.1]},
+NM:{n:"New Mexico",b:[[0,1.5],[5500,3.2],[16500,4.3],[33500,4.7],[66500,4.9],[210000,5.9]],bm:[[0,1.5],[8000,3.2],[25000,4.3],[50000,4.7],[100000,4.9],[315000,5.9]],sd:[16100,32200],sl:[4.88,2.8],p:.61,f:[16.6,14.4,31.7,1.4,7.2,28.7]},
+NY:{n:"New York",b:[[0,3.9],[8500,4.4],[11700,5.15],[13900,5.4],[80650,5.9],[215400,6.85],[1077550,9.65],[5000000,10.3],[25000000,10.9]],bm:[[0,3.9],[17150,4.4],[23600,5.15],[27900,5.4],[161550,5.9],[323200,6.85],[2155350,9.65],[5000000,10.3],[25000000,10.9]],sd:[8000,16050],sl:[4,4.54],p:1.23,f:[19.6,5.7,36.9,1.4,5.4,31]},
+NC:{n:"North Carolina",b:[[0,3.99]],sd:[12750,25500],sl:[4.75,2.35],p:.62,f:[19,14.4,39.9,2.8,9.8,14]},
+ND:{n:"North Dakota",b:[[48475,1.95],[244825,2.5]],bm:[[80975,1.95],[298075,2.5]],sd:[16100,32200],sl:[5,2.09],p:.94,f:[19.3,24.7,20.2,2.3,11.9,21.6]},
+OH:{n:"Ohio",b:[[26050,2.75]],ex:[2400,4800],sl:[5.75,1.54],p:1.28,f:[15.3,3.2,41.4,2.7,5,32.5]},
+OK:{n:"Oklahoma",b:[[3750,2.5],[4900,3.5],[7200,4.5]],bm:[[7500,2.5],[9800,3.5],[14400,4.5]],sd:[6350,12700],ex:[1000,2000],sl:[4.5,4.56],p:.78,f:[16.4,11.5,37.9,2,9.4,22.8]},
+OR:{n:"Oregon",b:[[0,4.75],[4550,6.75],[11400,8.75],[125000,9.9]],bm:[[0,4.75],[9100,6.75],[22800,8.75],[250000,9.9]],sd:[2910,5820],cr:[256,512],sl:[0,0],p:.79,f:[12.4,3.9,28.5,2.4,5.1,47.8]},
+PA:{n:"Pennsylvania",b:[[0,3.07]],sl:[6,.34],p:1.14,f:[17.7,2,38.5,2.9,9.1,29.8]},
+RI:{n:"Rhode Island",b:[[0,3.75],[82050,4.75],[186450,5.99]],sd:[11200,22400],ex:[5250,10500],sl:[7,0],p:1.00,f:[14.1,10.8,23.2,2.2,7.4,42.2]},
+SC:{n:"South Carolina",b:[[0,0],[3640,3],[18230,6]],sd:[8350,16700],sl:[6,1.49],p:.44,f:[18.9,19.4,26.3,2.3,8.7,24.4]},
+SD:{n:"South Dakota",sl:[4.2,1.91],p:1.00,f:[14.6,13.5,28.1,2.3,16.7,24.8]},
+TN:{n:"Tennessee",sl:[7,2.61],p:.46,f:[15.4,11.2,31.8,2.4,4.9,34.3]},
+TX:{n:"Texas",sl:[6.25,1.95],p:1.24,f:[28.3,14.8,36.6,3.4,15.5,1.4]},
+UT:{n:"Utah",b:[[0,4.5]],sl:[6.1,1.32],p:.45,f:[23.6,11.2,12.5,2.5,12.8,37.4]},
+VT:{n:"Vermont",b:[[0,3.35],[49400,6.6],[119700,7.6],[249700,8.75]],bm:[[0,3.35],[82500,6.6],[199450,7.6],[304000,8.75]],sd:[7650,15300],ex:[5300,10600],sl:[6,.43],p:1.40,f:[31,2.3,24.5,2.5,8.7,31]},
+VA:{n:"Virginia",b:[[0,2],[3000,3],[5000,5],[17000,5.75]],sd:[8750,17500],ex:[930,1860],sl:[4.3,1.47],p:.75,f:[14.4,12.5,27.2,2.1,12.2,31.7]},
+WA:{n:"Washington",sl:[6.5,3.07],p:.74,f:[23.5,13.4,26.8,2.2,5.9,28.2]},
+WV:{n:"West Virginia",b:[[0,2.22],[10000,2.96],[25000,3.33],[40000,4.44],[60000,4.82]],ex:[2000,4000],sl:[6,.6],p:.48,f:[11.3,8.3,19.2,2.1,8.5,50.6]},
+WI:{n:"Wisconsin",b:[[0,3.5],[15110,4.4],[51950,5.3],[332720,7.65]],bm:[[0,3.5],[20150,4.4],[69260,5.3],[443630,7.65]],sd:[13960,25840],ex:[700,1400],sl:[5,.72],p:1.19,f:[15.9,13.1,23,2.6,6.2,39.2]},
+WY:{n:"Wyoming",sl:[4,1.39],p:.58,f:[18.8,7.5,13.7,3.1,3.4,53.6]}};
+const FN=["K-12 education","Higher education","Medicaid","Corrections","Transportation","Everything else (public assistance, pensions, debt, other)"];
+const VA_GF=[["Health & human resources (Medicaid etc.)",33],["K-12 education",30],["Higher education",11],["Public safety & veterans",8],["Administration & central accounts",6],["Finance & debt service",6],["Judicial & other",3],["Commerce, labor, agriculture & natural resources",3]];
+const ZIP3=[[5,5,"NY"],[10,27,"MA"],[28,29,"RI"],[30,38,"NH"],[39,49,"ME"],[50,54,"VT"],[55,55,"MA"],[56,59,"VT"],[60,69,"CT"],[70,89,"NJ"],[100,149,"NY"],[150,196,"PA"],[197,199,"DE"],[200,200,"DC"],[201,201,"VA"],[202,205,"DC"],[206,219,"MD"],[220,246,"VA"],[247,268,"WV"],[270,289,"NC"],[290,299,"SC"],[300,319,"GA"],[320,339,"FL"],[341,349,"FL"],[350,369,"AL"],[370,385,"TN"],[386,397,"MS"],[398,399,"GA"],[400,427,"KY"],[430,459,"OH"],[460,479,"IN"],[480,499,"MI"],[500,528,"IA"],[530,549,"WI"],[550,567,"MN"],[569,569,"DC"],[570,577,"SD"],[580,588,"ND"],[590,599,"MT"],[600,629,"IL"],[630,658,"MO"],[660,679,"KS"],[680,693,"NE"],[700,714,"LA"],[716,729,"AR"],[730,732,"OK"],[733,733,"TX"],[734,749,"OK"],[750,799,"TX"],[800,816,"CO"],[820,831,"WY"],[832,838,"ID"],[840,847,"UT"],[850,865,"AZ"],[870,884,"NM"],[885,885,"TX"],[889,898,"NV"],[900,961,"CA"],[967,968,"HI"],[970,979,"OR"],[980,994,"WA"],[995,999,"AK"]];
+const FFX=[["Schools (transfer to FCPS)",3051968434],["Public safety",728222594],["Health and welfare",644896605],["Employee benefits (all departments)",631976588],["Community development & transportation",194111799],["Central services",173895994],["County debt",165399005],["Parks and libraries",110257128],["Public works",96956613],["Judicial administration",64281921],["Legislative-executive",55192006],["Capital",26831362],["Contributories & grants",26543048]];
+const FCPS=[["Instruction",65.18],["Facilities",8.23],["Operations & maintenance",7.47],["Technology",5.58],["Pupil transportation",4.88],["Administration, attendance & health",3.69],["Debt service & transfers",2.57],["Food service & other",2.40]];
+const TOWN=[["Public works",14752942],["Police",13806016],["Administration",6125365],["Parks & recreation",5525941],["Community development",3206895],["Finance",2244193],["Town attorney",1366403],["Council, debt & other",1204168],["Town clerk",705900]];
+const LV={fed:["Federal","var(--fed)"],state:["State","var(--state)"],county:["Fairfax County","var(--county)"],town:["Town of Herndon","var(--town)"],reg:["NoVA regional transportation","var(--reg)"],local:["Local governments","var(--county)"]};
+let per=1;
+const fedBr=(t,br)=>{let tax=0,prev=0;for(const [cap,r] of br){if(t>prev)tax+=(Math.min(t,cap)-prev)*r;prev=cap}return tax};
+const stBr=(t,br)=>{let tax=0;br.forEach(([lo,r],i)=>{const hi=i+1<br.length?br[i+1][0]:INF;if(t>lo)tax+=(Math.min(t,hi)-lo)*r/100});return tax};
+function stateIncome(code,st,agi){
+  const S=ST[code];if(!S.b)return 0;
+  const i=st==="mfj"?1:0,br=i&&S.bm?S.bm:S.b;
+  let sd=S.sd?S.sd[i]:0,ex=S.ex?S.ex[i]:0;
+  if(code==="CT")ex=Math.max(0,ex-Math.max(0,agi-[30000,48000][i]));
+  if(code==="IL"&&agi>[250000,500000][i])ex=0;
+  if(code==="RI"){const k=Math.min(1,Math.max(0,(agi-261000)/29800));sd*=1-k;ex*=1-k}
+  return Math.max(0,stBr(Math.max(0,agi-sd-ex),br)-(S.cr?S.cr[i]:0));
+}
+const zipState=z=>{if(!/^\d{5}$/.test(z))return null;const p=+z.slice(0,3);const r=ZIP3.find(([a,b])=>p>=a&&p<=b);return r?r[2]:null};
+const money=v=>"$"+Math.round(v/per).toLocaleString("en-US");
+const usd=v=>"$"+Math.round(v).toLocaleString("en-US");
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("state").innerHTML=Object.keys(ST).sort((a,b)=>ST[a].n.localeCompare(ST[b].n)).map(k=>`<option value="${k}">${ST[k].n}</option>`).join("");
+function calc(){
+  const st=$("st").value,magi=num("magi"),wages=num("wages"),home=num("home"),code=$("state").value,S=ST[code];
+  const zip=$("zip").value.trim(),herndon=(zip==="20170"||zip==="20171")&&code==="VA";
+  const buysIn=$("buys").value.trim(),buys=buysIn===""?magi*.25:num("buys");
+  const billIn=$("bill").value.trim(),bill=billIn===""?null:num("bill");
+  const fedInc=fedBr(Math.max(0,magi-FED_STD[st]),FED_BR[st]);
+  const ss=.062*Math.min(wages,184500),med=.0145*wages+.009*Math.max(0,wages-MED_TH[st]);
+  const stInc=stateIncome(code,st,magi),stSales=buys*S.sl[0]/100;
+  const lit=Math.min(num("lit"),10)/100,locInc=magi*lit;
+  const t={fed:fedInc+ss+med,state:stInc+stSales};
+  let loc={};
+  if(herndon){
+    const inTown=$("intown").checked,re=home/100;
+    let cty=re*1.12,twn=inTown?re*.27:0;
+    if(bill!==null){const sum=cty+twn;if(sum>0){cty=bill*cty/sum;twn=bill*twn/sum}else cty=bill}
+    loc={cty,twn,inTown};
+    t.county=cty+buys*.01;t.town=twn;t.reg=buys*.007;
+  }else{
+    const est=S.p==null?0:home*S.p/100;
+    loc={prop:bill!==null?bill:est,est,sales:buys*S.sl[1]/100,inc:locInc};
+    t.local=loc.prop+loc.sales+loc.inc;
+  }
+  if(herndon&&locInc)t.county+=locInc;
+  return {st,magi,wages,home,buys,buysIn,bill,code,S,herndon,fedInc,ss,med,stInc,stSales,loc,t,total:Object.values(t).reduce((a,b)=>a+b,0)};
+}
+function rows(list,color){
+  const max=Math.max(...list.map(r=>r[2]),1e-9);
+  return list.map(r=>`<tr class="${r[3]||""}"><td>${esc(r[0])}</td><td class="n">${r[1]==null?"":r[1].toFixed(1)+"%"}</td><td class="bar"><div class="meter" style="--c:${color}"><i style="width:${(r[2]/max*100).toFixed(1)}%"></i></div></td><td class="n">${money(r[2])}</td></tr>`).join("");
+}
+function card(name,c,amount,how,body,note,cls){
+  return `<section class="lvl panel ${cls||""}"><h2><span>${esc(name)}</span><em style="color:${c}">${money(amount)}</em></h2><p class="how">${how}</p>${body?`<div class="scroll"><table><thead><tr><th>Spending area</th><th class="n">Budget share</th><th></th><th class="n">Your ${per===1?"year":"month"}</th></tr></thead><tbody>${body}</tbody></table></div>`:""}${note?`<p class="note">${note}</p>`:""}</section>`;
+}
+function render(){
+  const d=calc(),S=d.S;
+  const zc=zipState($("zip").value.trim());
+  $("found").textContent=zc?(zc===d.code?`${$("zip").value.trim()} is in ${ST[zc].n}`:`${$("zip").value.trim()} looks like ${ST[zc].n}; using ${S.n}`):"Enter a 5-digit ZIP, or pick a state";
+  $("found").textContent+=d.herndon?" · Herndon area, full local detail":"";
+  $("intownwrap").style.display=d.herndon?"flex":"none";
+  $("buyshint").textContent=d.buysIn===""?`Leave blank to estimate 25% of income (using ${usd(d.buys)}).`:"Using your figure.";
+  $("billhint").textContent=d.bill!==null?"Using your bill.":d.herndon?"Leave blank to use Fairfax County and Herndon rates.":S.p==null?"No statewide average on file; enter your bill.":`Leave blank to estimate at ${S.n}'s average ${S.p.toFixed(2)}% of value.`;
+  $("tot").textContent=money(d.total);
+  $("totsub").textContent=`in taxes ${per===1?"a year":"a month"} · ${d.magi?(d.total/d.magi*100).toFixed(1):"0.0"}% of income`;
+  const ks=Object.keys(d.t),lab=k=>k==="state"?S.n:LV[k][0];
+  $("bar").innerHTML=ks.filter(k=>d.t[k]>0).map(k=>`<div style="width:${(d.t[k]/d.total*100).toFixed(2)}%;background:${LV[k][1]}" title="${esc(lab(k))}"></div>`).join("");
+  $("leg").innerHTML=ks.map(k=>`<li style="--c:${LV[k][1]}"><b>${money(d.t[k])}</b><span>${esc(lab(k))} · ${d.total?(d.t[k]/d.total*100).toFixed(0):0}%</span></li>`).join("");
+  const iS=1142/FED_TOTAL;
+  $("interest").innerHTML=`<strong>${money(d.fedInc*iS)}</strong> of your federal income tax pays interest on the national debt: ${(iS*100).toFixed(1)}% of FY2026 federal spending, and ${(1142/FED_REV*100).toFixed(0)} cents of every federal tax dollar collected.`;
+  $("deficit").innerHTML=`Washington spent $${(FED_TOTAL/FED_REV).toFixed(2)} for every $1 it collected in FY2026. At that rate, another <strong style="color:var(--state)">${money(d.t.fed*FED_DEF/FED_REV)}</strong> was borrowed on your behalf.`;
+  const out=[];
+  const fr=FED_OUT.map(([n,b])=>{let a=d.fedInc*b/FED_TOTAL;if(n==="Social Security")a+=d.ss;if(n==="Medicare")a+=d.med;return [n,b/FED_TOTAL*100,a,n.startsWith("Net interest")?"hl":""]}).sort((x,y)=>y[2]-x[2]);
+  out.push(card("Federal",LV.fed[1],d.t.fed,`Income tax ${money(d.fedInc)} spread by FY2026 outlays, plus Social Security tax ${money(d.ss)} and Medicare tax ${money(d.med)} sent straight to those programs.`,rows(fr,LV.fed[1])));
+  let sr,snote;
+  if(d.code==="VA"){sr=VA_GF.map(([n,p])=>[n,p,d.t.state*p/100]);snote="Virginia general-fund shares (2026 Special Session I budget)."}
+  else{sr=S.f.map((p,i)=>[FN[i],p,d.t.state*p/100]).sort((x,y)=>y[2]-x[2]);snote=S.avg?"No breakdown published for DC; all-state averages shown.":"Shares of total state spending in FY2025, which includes federal grants such as the federal half of Medicaid, so Medicaid looks larger than your state taxes alone pay for."}
+  const stHow=S.b?`Income tax ${money(d.stInc)}`:`No wage income tax in ${esc(S.n)}`;
+  out.push(card(S.n,LV.state[1],d.t.state,`${stHow}${S.sl[0]?`, plus ${S.sl[0]}% state sales tax ${money(d.stSales)}`:", and no state sales tax"}, spread by state spending.`,rows(sr,LV.state[1]),snote));
+  if(d.herndon){
+    const fT=FFX.reduce((a,r)=>a+r[1],0);let fb="";
+    FFX.forEach(([n,v],i)=>{const a=d.t.county*v/fT;fb+=`<tr class="${i?"":"hl"}"><td>${esc(n)}</td><td class="n">${(v/fT*100).toFixed(1)}%</td><td class="bar"><div class="meter" style="--c:${LV.county[1]}"><i style="width:${(v/FFX[0][1]*100).toFixed(1)}%"></i></div></td><td class="n">${money(a)}</td></tr>`;
+      if(!i)fb+=FCPS.map(([cn,cp])=>`<tr class="child"><td>${cn}</td><td class="n">${cp.toFixed(1)}%</td><td class="bar"><div class="meter" style="--c:${LV.county[1]}"><i style="width:${cp}%"></i></div></td><td class="n">${money(a*cp/100)}</td></tr>`).join("")});
+    out.push(card("Fairfax County",LV.county[1],d.t.county,`Real estate tax ${money(d.loc.cty)} at $1.12 per $100, plus your 1% local sales tax ${money(d.buys*.01)}, spread by FY2027 General Fund disbursements.`,fb,"Indented rows show how FCPS spent its money in FY2026."));
+    const tT=TOWN.reduce((a,r)=>a+r[1],0);
+    out.push(d.loc.inTown?card("Town of Herndon",LV.town[1],d.t.town,"Real estate tax at $0.27 per $100, spread by the FY2027 General Fund.",rows(TOWN.map(([n,v])=>[n,v/tT*100,d.t.town*v/tT]),LV.town[1]),"Water, sewer and the golf course run on user fees, so they're not here."):card("Town of Herndon",LV.town[1],0,"Outside town limits you pay no town tax; Fairfax County provides police, parks and roads instead."));
+    out.push(card("NoVA regional transportation",LV.reg[1],d.t.reg,"The 0.7% regional slice of Northern Virginia's sales tax pays for regional road and transit projects through the Northern Virginia Transportation Authority.","","","wide"));
+  }else{
+    const lr=[["Property tax",null,d.loc.prop],["Local sales tax",S.sl[1]||null,d.loc.sales]];
+    if(d.loc.inc)lr.push(["Local income tax",null,d.loc.inc]);
+    const lb=lr.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]==null?"":"avg "+r[1].toFixed(2)+"%"}</td><td class="bar"></td><td class="n">${money(r[2])}</td></tr>`).join("");
+    out.push(`<section class="lvl panel wide"><h2><span>Local governments</span><em style="color:${LV.local[1]}">${money(d.t.local)}</em></h2><p class="how">${d.bill!==null?"Your property tax bill":S.p==null?"Enter your property tax bill to include it":`Property tax estimated at ${S.n}'s average effective rate`}, plus the average local sales tax across ${esc(S.n)}. County, city and school-district spending detail is the next phase; Herndon, Virginia (ZIP 20170) shows what it will look like.</p><div class="scroll"><table><thead><tr><th>Tax</th><th class="n">Rate</th><th></th><th class="n">Your ${per===1?"year":"month"}</th></tr></thead><tbody>${lb}</tbody></table></div></section>`);
+  }
+  $("levels").innerHTML=out.join("");
+  // comparison
+  const cmp=Object.keys(ST).map(k=>{const s=ST[k];const inc=stateIncome(k,d.st,d.magi);const sales=d.buys*(s.sl[0]+s.sl[1])/100;const prop=s.p==null?null:d.home*s.p/100;return {k,n:s.n,inc,sales,prop,tot:inc+sales+(prop||0)}}).sort((a,b)=>a.tot-b.tot);
+  const mx=Math.max(...cmp.map(c=>c.tot)),rank=cmp.findIndex(c=>c.k===d.code)+1;
+  $("cmph").textContent=`${S.n} ranks #${rank} of 51 for this household`;
+  $("cmpsub").textContent=`State and local taxes run from ${money(cmp[0].tot)} in ${cmp[0].n} to ${money(cmp[50].tot)} in ${cmp[50].n}, ranked lowest first. In ${S.n}: ${money(cmp[rank-1].tot)}.`;
+  $("cmpb").innerHTML=cmp.map((c,i)=>`<tr class="${c.k===d.code?"me":""}"><td class="n">${i+1}</td><td>${c.n}</td><td class="n">${money(c.inc)}</td><td class="n">${money(c.sales)}</td><td class="n">${c.prop==null?"n/a":money(c.prop)}</td><td class="bar"><div class="meter" style="--c:var(--state)"><i style="width:${(c.tot/mx*100).toFixed(1)}%"></i></div></td><td class="n">${money(c.tot)}</td></tr>`).join("");
+  try{localStorage.setItem("taxrcpt2",JSON.stringify({zip:$("zip").value,state:d.code,st:d.st,magi:$("magi").value,wages:$("wages").value,home:$("home").value,bill:$("bill").value,buys:$("buys").value,lit:$("lit").value,intown:$("intown").checked}))}catch(e){}
+}
+try{const s=JSON.parse(localStorage.getItem("taxrcpt2")||"null");if(s){["zip","magi","wages","home","bill","buys","lit"].forEach(k=>{if(typeof s[k]==="string")$(k).value=s[k]});if(ST[s.state])$("state").value=s.state;if(FED_STD[s.st])$("st").value=s.st;$("intown").checked=s.intown!==false}else $("state").value="VA"}catch(e){$("state").value="VA"}
+$("zip").addEventListener("input",()=>{const c=zipState($("zip").value.trim());if(c)$("state").value=c});
+$("f").addEventListener("input",render);
+$("f").addEventListener("change",render);
+$("f").addEventListener("submit",e=>e.preventDefault());
+const setPer=p=>{per=p;$("py").setAttribute("aria-pressed",p===1);$("pm").setAttribute("aria-pressed",p===12);render()};
+$("py").addEventListener("click",()=>setPer(1));
+$("pm").addEventListener("click",()=>setPer(12));
+render();
+}
+</script>
+</body>
+</html>

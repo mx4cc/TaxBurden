@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Local data: raw Census downloads and built databases are re-creatable, never committed
+data/
+*.db
+*.db-journal
+
+# Secrets
+.env
+.env.*
